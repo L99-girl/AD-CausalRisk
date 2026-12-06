@@ -39,6 +39,12 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>
     </dependency>
+    <!-- Container and load-balancer health probes. Only health/info are exposed; see
+         application.yml and the permitAll matcher in SecurityConfig. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
     <!-- Method-level auditing (@AuditLog -> AuditLogAspect) needs the AOP starter; without it the
          aspect is silently not created and audited operations leave no trail. -->
     <dependency>
@@ -134,6 +140,7 @@
               <include>Graph_Training_Perturbation_Results.md</include>
               <include>Graph_Modality_Strata_Results.md</include>
               <include>Graph_Explanation_Results.md</include>
+              <include>NACC_Current_Model_Admission.md</include>
               <include>Table_Grouped_XAI_Results.md</include>
               <include>Causal_Identification_Results.md</include>
               <include>Research_Host_Evidence_Admission.md</include>
@@ -167,6 +174,7 @@
               <include>Graph_Training_Perturbation_Results.md</include>
               <include>Graph_Modality_Strata_Results.md</include>
               <include>Graph_Explanation_Results.md</include>
+              <include>NACC_Current_Model_Admission.md</include>
               <include>Table_Grouped_XAI_Results.md</include>
               <include>Causal_Identification_Results.md</include>
               <include>Research_Host_Evidence_Admission.md</include>

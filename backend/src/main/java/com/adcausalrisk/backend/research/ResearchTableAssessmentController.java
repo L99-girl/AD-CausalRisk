@@ -56,6 +56,16 @@ public class ResearchTableAssessmentController {
     record SnapshotRegistration(long snapshotId, String hostSyncStatus) {}
     record DoctorIntake(long subjectId, String indexDate, JsonNode features) {}
 
+    @GetMapping("/snapshots/{snapshotId}/timepoint-graph")
+    public Envelope<?> timepointGraph(@PathVariable long snapshotId, @RequestParam long subjectId, Authentication auth) {
+        return Envelope.success(service.timepointGraph(snapshotId, subjectId, (AppUserPrincipal) auth.getPrincipal()));
+    }
+
+    @GetMapping("/timepoint-graph/examples/{example}")
+    public Envelope<?> timepointGraphExample(@PathVariable String example, Authentication auth) {
+        return Envelope.success(service.timepointGraphExample(example, (AppUserPrincipal) auth.getPrincipal()));
+    }
+
     @GetMapping("/snapshots/doctor-intake")
     public Envelope<?> doctorIntakeHistory(@RequestParam long subjectId,
                                            @RequestParam(defaultValue = "1") int page,
@@ -227,10 +237,11 @@ public class ResearchTableAssessmentController {
                                @RequestParam(defaultValue = "20") int pageSize,
                                @RequestParam(required = false) String dataScope,
                                @RequestParam(required = false) Long subjectId,
+                               @RequestParam(required = false) String publication,
                                Authentication auth) {
         if (subjectId != null && subjectId <= 0) throw new BusinessException(ErrorCode.VALIDATION_ERROR);
         return Envelope.success(service.reports(status, page, pageSize,
-                reportDataScope(dataScope), subjectId, (AppUserPrincipal) auth.getPrincipal()));
+                reportDataScope(dataScope), subjectId, publication, (AppUserPrincipal) auth.getPrincipal()));
     }
 
     @GetMapping("/reviews")
@@ -238,9 +249,10 @@ public class ResearchTableAssessmentController {
                                @RequestParam(defaultValue = "1") int page,
                                @RequestParam(defaultValue = "20") int pageSize,
                                @RequestParam(required = false) String dataScope,
+                               @RequestParam(defaultValue = "false") boolean managedOnly,
                                Authentication auth) {
         return Envelope.success(service.reviewQueue(status, page, pageSize,
-                reportDataScope(dataScope), (AppUserPrincipal) auth.getPrincipal()));
+                reportDataScope(dataScope), managedOnly, (AppUserPrincipal) auth.getPrincipal()));
     }
 
     private static String reportDataScope(String value) {
@@ -257,7 +269,7 @@ public class ResearchTableAssessmentController {
                 (AppUserPrincipal) auth.getPrincipal()));
     }
 
-    record PublicationRequest(String message) {}
+    record PublicationRequest(String templateCode, String message) {}
 
     @GetMapping("/{id}/patient-publication")
     public Envelope<?> patientPublication(@PathVariable long id, Authentication auth) {
@@ -266,7 +278,8 @@ public class ResearchTableAssessmentController {
 
     @PutMapping("/{id}/patient-publication")
     public Envelope<?> publishToPatient(@PathVariable long id, @RequestBody PublicationRequest request, Authentication auth) {
-        return Envelope.success(service.changePublication(id, request.message(), true, (AppUserPrincipal) auth.getPrincipal()));
+        return Envelope.success(service.changePublication(id, request.templateCode(), request.message(), true,
+                (AppUserPrincipal) auth.getPrincipal()));
     }
 
     @DeleteMapping("/{id}/patient-publication")

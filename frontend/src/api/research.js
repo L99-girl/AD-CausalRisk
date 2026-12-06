@@ -1,7 +1,9 @@
 import request from './request.js'
 
 export const getPatientPublication = id => request.get(`/research/table-assessment-tasks/${id}/patient-publication`)
-export const publishPatientMessage = (id, message) => request.put(`/research/table-assessment-tasks/${id}/patient-publication`, { message })
+export const getPatientConclusionTemplates = () => request.get('/patient-conclusion-templates')
+export const publishPatientMessage = (id, { message, templateCode }) =>
+  request.put(`/research/table-assessment-tasks/${id}/patient-publication`, { message, templateCode })
 export const withdrawPatientMessage = id => request.delete(`/research/table-assessment-tasks/${id}/patient-publication`)
 export function importModelCsv(file, preview) {
   const body = new FormData()
@@ -50,6 +52,14 @@ export function listResearchSnapshots(subjectId) {
     silent: true
   })
 }
+
+export const getTimepointGraph = (subjectId, snapshotId) =>
+  request.get(`/research/table-assessment-tasks/snapshots/${snapshotId}/timepoint-graph`, {
+    params: { subjectId }, silent: true
+  })
+
+export const getTimepointGraphExample = example =>
+  request.get(`/research/table-assessment-tasks/timepoint-graph/examples/${encodeURIComponent(example)}`, { silent: true })
 
 export function registerResearchSnapshot({ subjectId, indexDate, features, model }) {
   const body = {
@@ -154,9 +164,9 @@ export function retryResearchTableTask(taskId) {
  * GET /api/research/table-assessment-tasks/reviews?status&page&pageSize
  * 医生研究模型复核队列；仅 COMPLETED 任务，按档案权限过滤。
  */
-export function listResearchReviews({ status = 'PENDING', page = 1, pageSize = 20, dataScope } = {}) {
+export function listResearchReviews({ status = 'PENDING', page = 1, pageSize = 20, dataScope, managedOnly = false } = {}) {
   return request.get('/research/table-assessment-tasks/reviews', {
-    params: { status, page, pageSize, dataScope },
+    params: { status, page, pageSize, dataScope, managedOnly: managedOnly || undefined },
     silent: true
   })
 }
@@ -174,9 +184,9 @@ export function reviewResearchTask(taskId, { decision, comment }) {
  * GET /api/research/table-assessment-tasks/reports?status&page&pageSize
  * 统一研究验证报告列表：医生按档案授权、研究员按本人任务。
  */
-export function listResearchReports({ status = 'ALL', page = 1, pageSize = 20, dataScope, subjectId } = {}) {
+export function listResearchReports({ status = 'ALL', page = 1, pageSize = 20, dataScope, subjectId, publication } = {}) {
   return request.get('/research/table-assessment-tasks/reports', {
-    params: { status, page, pageSize, dataScope, subjectId },
+    params: { status, page, pageSize, dataScope, subjectId, publication },
     silent: true
   })
 }

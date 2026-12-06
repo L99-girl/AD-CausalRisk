@@ -7,6 +7,7 @@
     >
       <template #extra>
         <el-button type="primary" @click="router.push({ name: 'ResearchEvidence' })">模型验证与更新</el-button>
+        <el-button @click="router.push({ name: 'ResearchCohorts' })">项目队列</el-button>
         <el-button :icon="Refresh" :loading="loading" @click="load">刷新</el-button>
       </template>
     </PageHeader>
@@ -19,6 +20,8 @@
       :closable="false"
       class="load-alert"
     />
+
+    <ValidationWorkflowTodos class="workflow-todos" />
 
     <div class="stats">
       <DataCard v-for="stat in stats" :key="stat.key" hover>
@@ -59,14 +62,16 @@
         <div class="batch-card">
           <div class="batch-card__point">
             <el-icon><Files /></el-icon>
-            <span>从档案选择已登记的资料快照，提交核验。</span>
+            <span>选受试者和冻结快照，查看时点图谱及缺项。</span>
           </div>
           <div class="batch-card__point">
             <el-icon><Connection /></el-icon>
-            <span>打开核验报告，查看仍需补证或复核的项目。</span>
+            <span>已提交的表格评估可在任务和报告中回读。</span>
           </div>
           <div class="batch-actions">
-            <el-button @click="router.push({ name: 'PatientList' })">查看研究档案</el-button>
+            <el-button type="primary" plain @click="router.push({ name: 'ResearchEvidence', query: { tab: 'table' } })">
+              打开冻结快照
+            </el-button>
             <el-button @click="router.push({ name: 'TaskList' })">打开评估任务</el-button>
           </div>
         </div>
@@ -125,6 +130,7 @@ import PageHeader from '@/components/common/PageHeader.vue'
 import DataCard from '@/components/common/DataCard.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
+import ValidationWorkflowTodos from '@/components/assessment/ValidationWorkflowTodos.vue'
 import { listImportJobs } from '@/api/imports.js'
 import { listQualityChecks } from '@/api/qc.js'
 import { getResearchTaskSummary } from '@/api/research.js'
